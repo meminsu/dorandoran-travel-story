@@ -1,28 +1,48 @@
-# 도란도란 스토리
+# DoranDoran Travel Story
 
-가족이 함께 보는 픽셀 여행 지도입니다. 오사카 3박 4일 예시를 내 여행으로 복사해 써 보세요.
+Plan a trip together, then watch your pixel family travel from stop to stop on a real map. Collect a stamp for each place you visit.
 
-## 바로 사용하기
+**[Download the English app](https://github.com/meminsu/dorandoran-travel-story/releases/latest/download/dorandoran-story.html)** · [Korean edition](https://github.com/meminsu/dorandoran-travel-story/releases/download/v1.0.0/dorandoran-story.html) · [All releases](https://github.com/meminsu/dorandoran-travel-story/releases)
 
-1. GitHub **Releases**에서 `dorandoran-story.html`을 내려받아 브라우저로 엽니다. 지도와 일기예보는 인터넷 연결이 필요합니다.
-2. **내 여행 → 현재 여행 복사**에서 제목과 날짜를 바꾸고 지도에 방문 위치를 찍으세요. 선은 이동 순서이며 실제 길찾기 경로가 아닙니다.
-3. **가족 꾸미기**에서 머리와 복장, 색상을 고릅니다. **여행 시작**을 누르면 지도에서 재생됩니다. 일시정지 후 화살표를 누르면 한 구간씩 이동합니다.
-4. 방문 도장을 찍으면 **여행 수첩**에서 모아 볼 수 있어요. 다른 기기에서는 **내 여행 → 파일 내보내기 / 불러오기**로 이어서 사용하세요.
+Open the downloaded HTML file in a modern browser. No installation, account, or API key is needed. Maps and weather require an internet connection.
 
-## 저장과 지도
+![DoranDoran Travel Story home screen with the four-day Osaka family trip](docs/osaka.png)
 
-여행은 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우거나 HTML 파일을 옮기기 전 여행 파일을 내보내세요. 내보낸 파일에는 이름과 위치 등이 들어 있으므로 공개 저장소에 올리지 마세요.
+## Take the Osaka tour
 
-로그인이나 비밀 키 없이 실행됩니다. 지도를 표시할 때 외부 지도 서비스에 해당 구역을 요청하고, 날씨를 조회할 때 Open-Meteo에 좌표를 전송합니다. 한국어 이름을 우선하며 일부는 영문 또는 현지어로 표시됩니다. 무료 서비스마다 이용 정책이 있으므로 대량 트래픽이나 상업용 운영에는 각 제공처의 조건을 확인하세요.
+Select **Start trip** to explore the four-day Osaka itinerary. Use **Pause** and the arrows to move one leg at a time. Select a day or a numbered pin to jump to a stop. **Day route** shows all stops for the selected day. The lines show the order of visits, not driving or walking directions.
 
-## 소스에서 실행 파일 만들기
+## Make your own trip
 
-Node.js 22 이상에서 `npm ci`와 `npm run build`를 차례로 실행한 뒤 `dist/index.html`을 엽니다. 별도 서버가 필요하지 않습니다.
+1. Open **My trips → Copy current trip** to keep the original and start with a copy.
+2. Set the title and departure date. Add days and stops, then choose a time and travel mode for each stop.
+3. Tap the map or enter latitude and longitude to set a location. Editing the stop name alone does not move the pin.
+4. Open **Family** to add travelers and change hairstyles, outfits, and colors.
+5. At each stop, select **Stamp this stop**. Open **Passport** to see the places you have visited.
 
-## 출처 및 이용 조건
+The map prefers English names where available. Weather cards show local daily highs and lows in Celsius, with clothing suggestions based on the rounded high. Forecasts are only available for dates covered by the provider.
 
-- 앱 코드와 직접 만든 캐릭터 도안: MIT. 배경은 이 프로젝트를 위해 생성한 픽셀 풍경입니다. 특정 게임사의 공식 프로젝트가 아닙니다.
-- 머리 및 옷 일부: [Kenney, Roguelike Character Pack](https://opengameart.org/content/roguelike-character-pack) (CC0), 선택한 레이어의 크기와 색상 변경.
-- 지도: [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org), [© OpenStreetMap 기여자](https://www.openstreetmap.org/copyright) (ODbL). [오픈스트리트맵 한국 사용 안내](https://osm.kr/usage/). 대체 지도는 일본 국토지리원과 Esri입니다.
-- 날씨: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). 일 최고기온을 반올림해 옷차림을 추천합니다.
-- 글꼴: Neo둥근모 (SIL OFL 1.1). 글꼴과 라이브러리의 라이선스는 NOTICES.txt에 있습니다.
+## Storage and privacy
+
+Trips stay in your browser. Before switching devices, moving the HTML file, or clearing browsing data, go to **My trips → Export file**. Use **Import file** to restore your trip. The JSON file contains traveler names and locations. Only share it with people you trust.
+
+The app requests map tiles for the visible area and sends stop coordinates to Open-Meteo for forecasts. It does not upload your itinerary to this repository.
+
+## Build from source
+
+Use Node.js 22 or later. From the repository root, run:
+
+```sh
+npm ci
+npm run build
+```
+
+Open `dist/index.html` in your browser. The output is a single portable HTML file. The English and Korean editions use the same trip file format. User-entered names and notes are kept in their original language.
+
+## Credits and license
+
+- The app code and original character designs are available under the [MIT License](LICENSE). The pixel landscape was generated for this project. This is an independent project, not affiliated with a game publisher.
+- Some recolored and resized hairstyle and outfit layers come from [Kenney's Roguelike Character Pack](https://opengameart.org/content/roguelike-character-pack) (CC0).
+- Maps: [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org), and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Fallback imagery: [Geospatial Information Authority of Japan](https://maps.gsi.go.jp/development/ichiran.html) and [Esri](https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer).
+- Weather: [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Check each provider's terms before commercial or high-volume use.
+- Font: NeoDunggeunmo (SIL OFL 1.1). See [NOTICES.txt](NOTICES.txt) for third-party licenses.

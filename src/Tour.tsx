@@ -13,7 +13,7 @@ import {
   BookOpen,
   X,
 } from "lucide-react";
-import { date, type Trip } from "./trip";
+import { label, date, type Trip } from "./trip";
 import { useMap } from "./Map";
 import { Family, Plane } from "./Pixel";
 import Weather from "./Weather";
@@ -157,7 +157,7 @@ export default function Tour({
   return (
     <main className="tour">
       <div className="bar">
-        <button onClick={back} aria-label="홈으로">
+        <button onClick={back} aria-label="Home">
           <Home />
         </button>
         <h2>{t.title}</h2>
@@ -169,29 +169,29 @@ export default function Tour({
           }}
         >
           <BookOpen />
-          여행 수첩
+          Passport
         </button>
       </div>
-      <dialog ref={book} aria-label="여행 수첩">
+      <dialog ref={book} aria-label="Passport">
         <div className="bar">
-          <h2>여행 수첩</h2>
-          <button aria-label="수첩 닫기" onClick={() => book.current?.close()}>
+          <h2>Passport</h2>
+          <button aria-label="Close passport" onClick={() => book.current?.close()}>
             <X />
           </button>
         </div>
         <div className="body">
           <b>
-            {all.filter((s) => s.stamp).length} / {all.length}곳 방문
+            {all.filter((s) => s.stamp).length} / {all.length} stops visited
           </b>
           <p>
             {all.every((s) => s.stamp)
-              ? "모든 장소에 도장을 찍었어요!"
-              : "다녀온 장소에서 도장을 찍어 보세요. 도장을 누르면 그 장소로 돌아가요."}
+              ? "Your passport is complete!"
+              : "Stamp each stop as you visit it. Select a stamp to return to that stop."}
           </p>
           {t.days.map((d, k) => (
             <div key={k}>
               <b>
-                {k + 1}일차 · {date(t, k)}
+                Day {k + 1} · {date(t, k)}
               </b>
               <div className="stamps">
                 {d.map((s, j) => (
@@ -203,7 +203,7 @@ export default function Tour({
                       book.current?.close();
                     }}
                   >
-                    <span>{s.stamp ? "방문 완료" : j + 1}</span>
+                    <span>{s.stamp ? "Visited" : j + 1}</span>
                     {s.name}
                   </button>
                 ))}
@@ -219,7 +219,7 @@ export default function Tour({
             aria-pressed={day === k}
             onClick={() => jump(all.indexOf(d[0]))}
           >
-            {k + 1}일차<small>{date(t, k)}</small>
+            Day {k + 1}<small>{date(t, k)}</small>
           </button>
         ))}
       </div>
@@ -233,7 +233,7 @@ export default function Tour({
           }}
         >
           <Route />
-          하루 경로
+          Day route
         </button>
         {createPortal(
           <div className={"traveler" + (moving ? " walking" : "")}>
@@ -263,7 +263,7 @@ export default function Tour({
         <div className="player">
           <button
             disabled={!index}
-            aria-label="이전 장소"
+            aria-label="Previous stop"
             onClick={() => jump(index - 1, true)}
           >
             <ChevronLeft />
@@ -276,22 +276,22 @@ export default function Tour({
             }}
           >
             {ended ? <RotateCcw /> : running ? <Pause /> : <Play />}
-            {ended ? "처음부터" : running ? "일시정지" : "재생"}
+            {ended ? "Restart" : running ? "Pause" : "Play"}
           </button>
           <button
             disabled={index === all.length - 1}
-            aria-label="다음 장소"
+            aria-label="Next stop"
             onClick={() => jump(index + 1, true)}
           >
             <ChevronRight />
           </button>
         </div>
-        <progress ref={progress} max="1" aria-label="재생 진행률" />
+        <progress ref={progress} max="1" aria-label="Playback progress" />
         <article key={index}>
           <b>
-            {t.sample ? "예시 · " : ""}
-            {stop.time} · {travelMode}
-            {moving ? " 이동 중" : ended ? " · 여행 끝" : ""}
+            {t.sample ? "Sample · " : ""}
+            {stop.time} · {label[travelMode]}
+            {moving ? " · On the way" : ended ? " · Trip complete" : ""}
           </b>
           <h2>{stop.name}</h2>
           <Weather
@@ -314,7 +314,7 @@ export default function Tour({
             }}
           >
             <Stamp />
-            {stop.stamp ? "방문 완료 · 도장 취소" : "방문 도장 찍기"}
+            {stop.stamp ? "Visited · Remove stamp" : "Stamp this stop"}
           </button>
         </article>
         <div className="stops">
@@ -325,7 +325,7 @@ export default function Tour({
               aria-pressed={j === i}
             >
               <strong>{j + 1}</strong>
-              {s.stamp && <Stamp aria-label="방문 완료" />}
+              {s.stamp && <Stamp aria-label="Visited" />}
               {s.time}　{s.name}
             </button>
           ))}

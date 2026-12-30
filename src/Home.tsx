@@ -53,7 +53,7 @@ export default function Home() {
       if (!stay) close();
     } catch {
       alert(
-        "저장 공간이 부족해요. 여행 파일을 내보낸 뒤 공간을 확보해 주세요.",
+        "Storage is full. Export your trips, then free up some space.",
       );
     }
   }
@@ -64,7 +64,7 @@ export default function Home() {
         ? {
             ...t,
             days: t.days.map((day) => day.map((s) => ({ ...s, stamp: false }))),
-            title: t.title.slice(0, 35) + " 복사본",
+            title: t.title.slice(0, 35) + " copy",
           }
         : t,
     );
@@ -83,7 +83,7 @@ export default function Home() {
   }
   if (page === "tour" || page === "book")
     return (
-      <Suspense fallback={<p role="status">여행 지도를 준비하고 있어요…</p>}>
+      <Suspense fallback={<p role="status">Preparing your map…</p>}>
         <Tour
           t={t}
           back={close}
@@ -106,19 +106,19 @@ export default function Home() {
             <path fill="currentColor" d="M5 6h1v10H5zm9 0h1v10h-1z" />
             <path fill="white" d="M8 2h4v3H8zM3 7h2v1H3zm5 2h4v3H8z" />
           </svg>
-          도란도란 스토리
+          DoranDoran Story
         </div>
         <nav>
-          <button onClick={() => show("내 여행")}>
-            <FolderOpen />내 여행
+          <button onClick={() => show("My trips")}>
+            <FolderOpen />My trips
           </button>
-          <button onClick={() => show("가족 꾸미기")}>
+          <button onClick={() => show("Family")}>
             <UsersRound />
-            가족 꾸미기
+            Family
           </button>
-          <button onClick={() => show("일정 편집")}>
+          <button onClick={() => show("Edit trip")}>
             <Pencil />
-            일정 편집
+            Edit trip
           </button>
         </nav>
       </header>
@@ -143,9 +143,9 @@ export default function Home() {
         <h1
           style={{
             fontSize:
-              t.title.length > 16
+              t.title.length > 22
                 ? "0.54em"
-                : t.title.length > 9
+                : t.title.length > 16
                   ? "0.75em"
                   : undefined,
           }}
@@ -153,23 +153,23 @@ export default function Home() {
           {t.title}
         </h1>
         <div className="stats">
-          <span>{n === 1 ? "당일치기" : `${n - 1}박 ${n}일`}</span>
+          <span>{n === 1 ? "Day trip" : `${n} days`}</span>
           <span>
             <MapPin />
-            {t.days.flat().length}개 장소
+            {t.days.flat().length} {t.days.flat().length === 1 ? "stop" : "stops"}
           </span>
           <span>
             <UsersRound />
-            {t.family.length}명
+            {t.family.length} {t.family.length === 1 ? "traveler" : "travelers"}
           </span>
         </div>
         <button className="start" onClick={() => open("tour")}>
           <Play fill="white" />
-          여행 시작
+          Start trip
         </button>
         <button className="shelf" onClick={() => open("book")}>
           <BookOpen />
-          여행 수첩 · 도장 {t.days.flat().filter((s) => s.stamp).length}/
+          Passport · Stamps {t.days.flat().filter((s) => s.stamp).length}/
           {t.days.flat().length}
         </button>
       </div>
@@ -178,16 +178,15 @@ export default function Home() {
       </div>
       <dialog ref={dialog} onCancel={close} aria-label={page}>
         <div className="bar">
-          <h2>{copy ? "여행 복사" : page}</h2>
-          <button aria-label="닫기" onClick={close}>
+          <h2>{copy ? "Copy trip" : page}</h2>
+          <button aria-label="Close" onClick={close}>
             <X />
           </button>
         </div>
-        {page === "내 여행" ? (
+        {page === "My trips" ? (
           <div className="body library">
             <p>
-              이 브라우저에 저장된 여행이에요. 다른 기기에서는 여행 파일을
-              불러와 주세요.
+              Trips are saved in this browser. Export a file to open your trip on another device.
             </p>
             {list.map((item, i) => (
               <div className="line" key={i}>
@@ -199,14 +198,14 @@ export default function Home() {
                   }
                 >
                   {!i && <Check />}
-                  {item.title} {item.sample && " (예시)"}
+                  {item.title} {item.sample && " (sample)"}
                   <small>{item.start}</small>
                 </button>
                 {list.length > 1 && (
                   <button
-                    aria-label="여행 삭제"
+                    aria-label="Delete trip"
                     onClick={() => {
-                      if (confirm(`${item.title} 여행을 삭제할까요?`))
+                      if (confirm(`Delete “${item.title}”?`))
                         save(list.filter((_, j) => j !== i));
                     }}
                   >
@@ -215,18 +214,18 @@ export default function Home() {
                 )}
               </div>
             ))}
-            <button className="primary" onClick={() => show("일정 편집", true)}>
+            <button className="primary" onClick={() => show("Edit trip", true)}>
               <Copy />
-              현재 여행 복사
+              Copy current trip
             </button>
             <div className="line">
               <button onClick={download}>
                 <Download />
-                파일 내보내기
+                Export file
               </button>
               <button onClick={() => input.current?.click()}>
                 <Upload />
-                파일 불러오기
+                Import file
               </button>
             </div>
             <input
@@ -243,7 +242,7 @@ export default function Home() {
                   save([schema.parse(JSON.parse(await file.text())), ...list]);
                 } catch {
                   alert(
-                    "도란도란 스토리에서 내보낸 여행 파일을 선택해 주세요.",
+                    "Choose a trip file exported from DoranDoran Travel Story.",
                   );
                 }
               }}
@@ -253,7 +252,7 @@ export default function Home() {
           page && (
             <Editor
               draft={draft}
-              family={page === "가족 꾸미기"}
+              family={page === "Family"}
               save={(item) => save([item, ...list.slice(copy ? 0 : 1)])}
             />
           )
