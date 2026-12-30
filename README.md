@@ -12,6 +12,8 @@ Open the downloaded HTML file in a modern browser. No installation, account, or 
 
 Select **Start trip** to explore the four-day Osaka itinerary. Use **Pause** and the arrows to move one leg at a time. Select a day or a numbered pin to jump to a stop. **Day route** shows all stops for the selected day. The lines show the order of visits, not driving or walking directions.
 
+On phones, drag the divider or tap Schedule or Map to resize the panels. Stamp a stop to see your travelers jump with pixel sparkles. Each day shows its own stamp count.
+
 ## Make your own trip
 
 1. Open **My trips → Copy current trip** to keep the original and start with a copy.

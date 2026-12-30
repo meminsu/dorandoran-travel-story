@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import L from "leaflet";
 import {
   ChevronLeft,
-  ChevronRight,
+  ChevronRight, ChevronUp, ChevronDown, GripHorizontal,
   Home,
   Pause,
   Play,
@@ -29,6 +29,19 @@ export default function Tour({
   update: (trip: Trip) => void;
   startBook: boolean;
 }) {
+  const [ratio, resize] = useState(48);
+  const panel = useRef<HTMLElement>(null);
+  const drag = useRef<{ y: number; start: number; height: number } | null>(
+    null,
+  );
+  const adjust = (n: number) =>
+    resize(Math.max(25, Math.min(73, Math.round(n))));
+  const [cheering, cheer] = useState(false);
+  useEffect(() => {
+    if (!cheering) return;
+    const id = setTimeout(() => cheer(false), 1650);
+    return () => clearTimeout(id);
+  }, [cheering]);
   const book = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (startBook) book.current?.showModal();
@@ -51,6 +64,8 @@ export default function Tour({
     places = t.days[day],
     i = places.indexOf(stop);
   const jump = (next: number, animate = false) => {
+    panel.current?.scrollTo(0, 0);
+    cheer(false);
     singleStep.current = animate && (!running || singleStep.current);
     origin.current = animate ? index : next;
     elapsed.current = 0;
@@ -155,7 +170,16 @@ export default function Tour({
       ?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [day]);
   return (
-    <main className="tour">
+    <main
+      className="tour"
+      style={
+        {
+          "--map-share": `${ratio}fr`,
+          "--plan-share": `${100 - ratio}fr`,
+        } as React.CSSProperties
+      }
+    >
+
       <div className="bar">
         <button onClick={back} aria-label="Home">
           <Home />
@@ -236,7 +260,14 @@ export default function Tour({
           Day route
         </button>
         {createPortal(
-          <div className={"traveler" + (moving ? " walking" : "")}>
+          <div className={"traveler" + (moving ? " walking" : "")+(cheering && stop.stamp ? " cheering":"")}>
+            {cheering && stop.stamp && (
+              <div className="starBurst" aria-hidden="true">
+                {Array.from({ length: 10 }, (_, k) => (
+                  <i key={k} />
+                ))}
+              </div>
+            )}
             {!moving || travelMode === "도보" ? (
               <Family people={t.family} />
             ) : travelMode === "비행기" ? (
@@ -259,7 +290,74 @@ export default function Tour({
           target,
         )}
       </section>
-      <aside>
+      <div className="splitBar">
+        <button
+          aria-label="Expand schedule"
+          disabled={ratio === 25}
+          onClick={() => adjust(ratio - 12)}
+        >
+          <ChevronUp />
+          Schedule
+        </button>
+        <div
+          role="separator"
+          aria-label="Resize map and schedule"
+          aria-orientation="horizontal"
+          aria-valuemin={25}
+          aria-valuemax={73}
+          aria-valuenow={ratio}
+          aria-valuetext={`Map ${ratio}%`}
+          tabIndex={0}
+          onKeyDown={(e) => {
+            const value = (
+              {
+                ArrowUp: ratio - 5,
+                ArrowDown: ratio + 5,
+                Home: 25,
+                End: 73,
+                Enter: 48,
+              } as Record<string, number>
+            )[e.key];
+            if (value !== undefined) {
+              e.preventDefault();
+              adjust(value);
+            }
+          }}
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            const bar = e.currentTarget.parentElement!;
+            drag.current = {
+              y: e.clientY,
+              start: ratio,
+              height:
+                bar.previousElementSibling!.clientHeight +
+                bar.nextElementSibling!.clientHeight,
+            };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const p = drag.current;
+            if (p && e.currentTarget.hasPointerCapture(e.pointerId))
+              adjust(p.start + (100 * (e.clientY - p.y)) / p.height);
+          }}
+          onLostPointerCapture={() => {
+            drag.current = null;
+          }}
+          onDoubleClick={() => adjust(48)}
+        >
+          <GripHorizontal />
+        </div>
+        <button
+          aria-label="Expand map"
+          disabled={ratio === 73}
+          onClick={() => adjust(ratio + 12)}
+        >
+          Map
+          <ChevronDown />
+        </button>
+      </div>
+      <aside ref={panel}>
+
         <div className="player">
           <button
             disabled={!index}
@@ -310,6 +408,8 @@ export default function Tour({
               play(false);
               const next = structuredClone(t);
               next.days[day][i].stamp = !stop.stamp;
+              if(!stop.stamp)map?.stop().panTo(stop.pos,{animate:false});
+              cheer(!stop.stamp);
               update(next);
             }}
           >
@@ -317,7 +417,15 @@ export default function Tour({
             {stop.stamp ? "Visited · Remove stamp" : "Stamp this stop"}
           </button>
         </article>
+        <div className="stopHead">
+          <span>Day {day + 1} schedule</span>
+          <span>
+            <Stamp size={16} />
+            {places.filter((s) => s.stamp).length} / {places.length}
+          </span>
+        </div>
         <div className="stops">
+
           {places.map((s, j) => (
             <button
               key={j}
@@ -326,7 +434,7 @@ export default function Tour({
             >
               <strong>{j + 1}</strong>
               {s.stamp && <Stamp aria-label="Visited" />}
-              {s.time}　{s.name}
+              <time>{s.time}</time><span>{s.name}</span>
             </button>
           ))}
         </div>
