@@ -56,7 +56,7 @@ export type Person = z.infer<typeof person>;
 export type Stop = z.infer<typeof point>;
 export function date(t: Trip, i: number, year = false) {
   const d = new Date(Date.parse(t.start) + i * 86_400_000);
-  return `${year ? d.getUTCFullYear() + "." : ""}${d.getUTCMonth() + 1}.${d.getUTCDate()}(${"일월화수목금토"[d.getUTCDay()]})`;
+  return d.toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",year:year?"numeric":undefined});
 }
 const p = (
   name: string,
@@ -67,12 +67,12 @@ const p = (
   mode: Stop["mode"] = "도보",
 ): Stop => ({ name, time, pos: [x, y], note, mode });
 export const sample: Trip = {
-  title: "오사카 가족여행",
+  title: "Osaka Family Trip",
   start: "2027-01-10",
   sample: true,
   family: [
     {
-      name: "아빠",
+      name: "Dad",
       sex: "남성",
       hair: hair[0],
       wear: wear[0],
@@ -80,7 +80,7 @@ export const sample: Trip = {
       kid: false,
     },
     {
-      name: "엄마",
+      name: "Mom",
       sex: "여성",
       hair: hair[1],
       wear: wear[2],
@@ -88,7 +88,7 @@ export const sample: Trip = {
       kid: false,
     },
     {
-      name: "준이",
+      name: "Jun",
       sex: "남성",
       hair: hair[3],
       wear: wear[1],
@@ -96,7 +96,7 @@ export const sample: Trip = {
       kid: true,
     },
     {
-      name: "유나",
+      name: "Yuna",
       sex: "여성",
       hair: hair[2],
       wear: wear[3],
@@ -107,110 +107,117 @@ export const sample: Trip = {
   days: [
     [
       p(
-        "간사이 국제공항 도착",
+        "Arrival at Kansai International Airport",
         "09:30",
         34.4361,
         135.2435,
-        "짐을 찾고 난바행 열차를 타요.",
+        "Pick up our bags and catch the train to Namba.",
         "비행기",
       ),
       p(
-        "난바역",
+        "Namba Station",
         "11:30",
         34.6636,
         135.5019,
-        "숙소에 짐을 맡기고 우동으로 점심을 먹어요.",
+        "Drop off our bags and grab udon for lunch.",
         "기차",
       ),
       p(
-        "신사이바시 쇼핑 거리",
+        "Shinsaibashi Shopping Street",
         "15:00",
         34.6721,
         135.501,
-        "상점가를 걸으며 기념품을 골라요.",
+        "Browse the shops and pick out souvenirs.",
       ),
       p(
-        "도톤보리",
+        "Dotonbori",
         "18:00",
         34.6687,
         135.5013,
-        "글리코 간판 앞에서 가족사진을 찍고 타코야키를 나눠 먹어요.",
+        "Take a family photo by the Glico sign and share some takoyaki.",
       ),
     ],
     [
       p(
-        "오사카성",
+        "Osaka Castle",
         "10:00",
         34.6873,
         135.5262,
-        "천수각을 배경으로 사진을 찍고 해자를 따라 걸어요.",
+        "Take photos with the castle in the background and stroll along the moat.",
         "기차",
       ),
       p(
-        "나카노시마 공원",
+        "Nakanoshima Park",
         "12:30",
         34.6922,
         135.5086,
-        "강변에서 점심을 먹고 잠시 쉬어요.",
+        "Have lunch and take a break by the river.",
         "자동차",
       ),
       p(
-        "오사카역",
+        "Osaka Station",
         "15:00",
         34.7025,
         135.4959,
-        "우메다에서 쇼핑하고 디저트를 먹어요.",
+        "Go shopping in Umeda and stop for dessert.",
         "기차",
       ),
       p(
-        "우메다 스카이 빌딩",
+        "Umeda Sky Building",
         "17:00",
         34.7053,
         135.4901,
-        "전망대에서 오사카의 노을과 야경을 감상해요.",
+        "Watch the sun set and the city lights come on from the observation deck.",
       ),
     ],
     [
       p(
-        "유니버설시티역",
+        "Universal City Station",
         "08:30",
         34.6678,
         135.4381,
-        "오늘 타고 싶은 놀이기구를 하나씩 골라요.",
+        "Everyone picks one ride for today.",
         "기차",
       ),
       p(
-        "유니버설 스튜디오 재팬",
+        "Universal Studios Japan",
         "09:00",
         34.6654,
         135.4323,
-        "온 가족이 놀이기구를 타고 공연도 즐겨요.",
+        "Enjoy the rides and catch a show together.",
       ),
       p(
-        "유니버설 시티워크 오사카",
+        "Universal CityWalk Osaka",
         "18:00",
         34.6678,
         135.4365,
-        "저녁을 먹으며 오늘 가장 재미있었던 순간을 이야기해요.",
+        "Share our favorite moments from the day over dinner.",
       ),
     ],
     [
       p(
-        "구로몬 시장",
+        "Kuromon Market",
         "09:30",
         34.6654,
         135.5063,
-        "시장 구경을 하며 아침 간식을 골라요.",
+        "Pick out breakfast snacks at the market.",
       ),
-      p("난바역", "11:30", 34.6636, 135.5019, "짐을 챙겨 공항으로 출발해요."),
+      p("Namba Station", "11:30", 34.6636, 135.5019, "Collect our bags and head to the airport."),
       p(
-        "간사이 국제공항",
+        "Kansai International Airport",
         "13:00",
         34.4361,
         135.2435,
-        "탑승 수속을 마치고 마지막으로 오사카 여행 사진을 함께 봐요.",
+        "Check in for the flight and look through our Osaka photos together.",
         "기차",
       ),
     ],
   ],
 };
+
+// Stable values keep trip exports compatible with the original Korean edition.
+export const label: Record<Stop['mode'] | Person['hair'] | Person['wear'],string> = {
+  도보:'Walk',자동차:'Car',비행기:'Flight',기차:'Train',
+  '짧은 머리':'Short','긴 머리':'Long',양갈래:'Pigtails',모자:'Cap',옆가르마:'Side part',생머리:'Straight',똥머리:'Bun',곱슬머리:'Curly',비니:'Beanie',밀짚모자:'Straw hat',
+  티셔츠:'T-shirt',멜빵바지:'Overalls',원피스:'Dress',줄무늬:'Stripes','탐험 조끼':'Vest','여행 재킷':'Jacket','숲속 튜닉':'Tunic','가죽 갑옷':'Armor',후드티:'Hoodie','목도리 코트':'Coat',
+}

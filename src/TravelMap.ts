@@ -160,15 +160,7 @@ export async function paintMap(
       const f = l.feature(j),
         p = f.properties,
         scale = (256 * factor) / f.extent;
-      const ko =
-        p["name:ko"] ||
-        p.name_ko ||
-        (/[가-힣]/.test(String(p.name)) ? p.name : "");
-      const name = String(
-        ko ||
-          ((id === "place" || id === "aerodrome_label") && p["name:en"]) ||
-          "",
-      );
+      const name = String(p["name:en"] || p.name_en || p["name:latin"] || p.name || "");
       if (!name || name.length > 21 || names.includes(name)) continue;
       const line = f.loadGeometry()[0];
       if (!line?.length) continue;

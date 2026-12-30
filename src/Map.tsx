@@ -2,7 +2,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Stop } from "./trip";
-import { paintMap } from "./KoreanMap";
+import { paintMap } from "./TravelMap";
 
 // Check HTTP status before decoding: an error response can itself be a valid image.
 class TravelTiles extends L.GridLayer {
@@ -71,7 +71,7 @@ class TravelTiles extends L.GridLayer {
         if (!controller.signal.aborted) done(undefined, tile);
         return;
       }
-      if (!controller.signal.aborted) done(new Error("지도 로드 실패"), tile);
+      if (!controller.signal.aborted) done(new Error("Map unavailable"), tile);
     };
     void draw();
     return tile;
@@ -81,7 +81,7 @@ class TravelTiles extends L.GridLayer {
 export function useMap() {
   const node = useRef<HTMLDivElement>(null),
     [map, setMap] = useState<L.Map>(),
-    [status, msg] = useState("지도를 불러오고 있어요…");
+    [status, msg] = useState("Loading map…");
   useEffect(() => {
     const el = node.current!,
       m = L.map(el, {
@@ -90,7 +90,7 @@ export function useMap() {
         attributionControl: false,
       });
     L.control
-      .zoom({ position: "topright", zoomInTitle: "확대", zoomOutTitle: "축소" })
+      .zoom({ position: "topright", zoomInTitle: "Zoom in", zoomOutTitle: "Zoom out" })
       .addTo(m);
     const credits = L.control.attribution({ prefix: false }).addTo(m);
     let live = true;
@@ -100,14 +100,14 @@ export function useMap() {
       minZoom: 1,
       updateWhenIdle: true,
       attribution:
-        '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap 기여자</a>',
+        '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>',
     });
     const failed = new Set<HTMLElement>();
     const update = () => {
       if (live)
         msg(
           failed.size
-            ? "일부 지도를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요."
+            ? "Some map tiles are unavailable. Check your connection and try again."
             : "",
         );
     };
@@ -119,7 +119,7 @@ export function useMap() {
       .on("tileload", (e) => {
         if (e.tile.dataset.provider !== "openfreemap" && !el.dataset.fallback) {
           el.dataset.fallback = "true";
-          credits.addAttribution("대체: 일본 국토지리원 · Esri, HERE, Garmin");
+          credits.addAttribution("Fallback: GSI Japan · Esri, HERE, Garmin");
         }
         update();
       })
@@ -145,7 +145,7 @@ export function useMap() {
         {status && (
           <small className="message" role="status">
             {status}
-            {status.startsWith("일부") && (
+            {status.startsWith("Some") && (
               <button
                 onClick={() =>
                   map?.eachLayer((layer) => {
@@ -153,7 +153,7 @@ export function useMap() {
                   })
                 }
               >
-                다시 시도
+                Retry
               </button>
             )}
           </small>
