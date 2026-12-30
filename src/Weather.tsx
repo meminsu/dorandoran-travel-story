@@ -8,31 +8,30 @@ type Report = {
   source: string;
   link?: string;
 };
-const japan = "https://www.accuweather.com/en/jp/japan-weather";
 const cache = new Map<
   string,
   { until: number; value: Promise<Report | null> }
 >();
 
 export function outfit(high: number) {
-  if (high >= 28) return "Wear shorts and a tee. Pack a light layer.";
-  if (high >= 23) return "Pack a tee, cotton pants and a cardigan.";
-  if (high >= 17) return "Wear long sleeves and a light jacket.";
-  if (high >= 10) return "Layer a sweater under a windbreaker.";
-  if (high >= 5) return "Wear a warm sweater, puffer and scarf.";
-  return "Pack thermals, a down coat and gloves.";
+  if (high >= 28) return "시원한 반팔·반바지에 얇은 셔츠를 챙기세요.";
+  if (high >= 23) return "반팔과 면바지에 저녁용 가디건을 챙기세요.";
+  if (high >= 17) return "긴팔 티에 가벼운 재킷을 걸치세요.";
+  if (high >= 10) return "니트에 바람막이나 경량 패딩을 입으세요.";
+  if (high >= 5) return "두꺼운 니트에 숏패딩과 목도리를 챙기세요.";
+  return "보온 내의에 두꺼운 다운과 장갑을 챙기세요.";
 }
-function condition(code: number) {
-  if (code === 0) return "Clear";
-  if (code <= 2) return "Partly cloudy";
-  if (code === 3) return "Overcast";
-  if (code === 45 || code === 48) return "Fog";
-  if (code >= 95) return "Thunderstorms";
-  if (code >= 85 || (code >= 71 && code <= 77)) return "Snow";
-  if (code >= 80) return "Showers";
-  if ([56, 57, 66, 67].includes(code)) return "Freezing rain";
-  if (code >= 61) return "Rain";
-  return "Drizzle";
+export function condition(code: number) {
+  if (code === 0) return "맑음";
+  if (code <= 2) return "구름 조금";
+  if (code === 3) return "흐림";
+  if (code === 45 || code === 48) return "안개";
+  if (code >= 95) return "뇌우";
+  if (code >= 85 || (code >= 71 && code <= 77)) return "눈";
+  if (code >= 80) return "소나기";
+  if ([56, 57, 66, 67].includes(code)) return "어는 비";
+  if (code >= 61) return "비";
+  return "이슬비";
 }
 async function load(
   lat: string,
@@ -64,7 +63,7 @@ export default function Weather({
 }) {
   const [lat, lng] = pos.map((v) => v.toFixed(3)),
     key = [lat, lng, day].join(":");
-  const [result, set] = useState<Report | string>("Loading weather…"),
+  const [result, set] = useState<Report | string>("날씨를 불러오고 있어요…"),
     [retry, again] = useState(0);
   useEffect(() => {
     let active = true;
@@ -73,8 +72,8 @@ export default function Weather({
     if (diff > 16 || diff < -2) {
       set(
         diff > 16
-          ? "Check back closer to your trip for a forecast."
-          : "Forecasts are unavailable for past dates.",
+          ? "출발이 가까워지면 예보가 표시돼요."
+          : "지난 날짜의 예보는 제공되지 않아요.",
       );
       return;
     }
@@ -83,14 +82,14 @@ export default function Weather({
       entry = { until: now + 30 * 60_000, value: load(lat, lng, day) };
       cache.set(key, entry);
     }
-    set("Loading weather…");
+    set("날씨를 불러오고 있어요…");
     entry.value
       .then((f) => {
-        if (active) set(f ?? "No forecast is available for this date.");
+        if (active) set(f ?? "이 날짜에는 아직 예보가 없어요.");
       })
       .catch(() => {
         cache.delete(key);
-        if (active) set("Weather unavailable.");
+        if (active) set("날씨를 불러오지 못했어요.");
       });
     return () => {
       active = false;
@@ -100,7 +99,7 @@ export default function Weather({
   const href =
     f?.link && /^https:\/\/(?:www\.)?accuweather\.com\//i.test(f.link)
       ? f.link
-      : japan;
+      : `https://open-meteo.com/en/docs?latitude=${lat}&longitude=${lng}`;
   return (
     <div className="weather" aria-live="polite">
       {f ? (
@@ -108,10 +107,10 @@ export default function Weather({
           <div>
             <CloudSun />
             <strong>{f.sky}</strong>
-            <span>Low {Math.round(f.low)}°C</span>
-            <span>High {Math.round(f.high)}°C</span>
+            <span>최저 {Math.round(f.low)}℃</span>
+            <span>최고 {Math.round(f.high)}℃</span>
           </div>
-          <div title="Based on the daytime high">
+          <div title="낮 최고기온 기준">
             <Shirt />
             {outfit(Math.round(f.high))}
           </div>
@@ -119,15 +118,15 @@ export default function Weather({
       ) : (
         <div>
           {String(result)}
-          {String(result).includes("Weather unavailable") && (
-            <button onClick={() => again(retry + 1)}>Retry</button>
+          {String(result).includes("못했") && (
+            <button onClick={() => again(retry + 1)}>재시도</button>
           )}
         </div>
       )}
       <div className="source">
-        {f && <span>{f.source} · Based on the high</span>}
+        {f && <span>최고기온 기준</span>}
         <a href={href} onClick={pause} target="_blank" rel="noreferrer">
-          AccuWeather {href === japan ? "Japan" : "forecast"}
+          {href.includes('open-meteo.com') ? 'Open-Meteo' : 'AccuWeather 예보'}
           <ExternalLink />
         </a>
       </div>

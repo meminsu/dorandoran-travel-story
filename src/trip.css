@@ -659,6 +659,29 @@ article p {
 .walking svg {
   animation: bob 0.45s steps(2) infinite;
 }
+.traveler.walking {
+  transform: translate(-50%, -65%);
+  filter: drop-shadow(0 2px 2px #23334a44);
+}
+.traveler.walking > svg {
+  display: block;
+  width: 48px;
+}
+.traveler.walking > svg[role="img"] {
+  width: 60px;
+}
+.routeSource {
+  margin: 6px 0 2px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #526580;
+}
+.map .leaflet-control-attribution {
+  max-width: 100%;
+  text-align: right;
+  white-space: normal;
+  font-size: 10px;
+}
 @media (max-width: 800px) {
   .tour {
     grid-template: auto auto 40dvh 1fr / 100%;
@@ -859,6 +882,296 @@ article p {
 }
 .intro .shelf:hover {
   background: white;
+}
+.guideLinks {
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+}
+.guide {
+  width: min(960px, 96vw);
+  background: #f2f7fc;
+  font-size: 15px;
+  line-height: 1.55;
+  text-align: left;
+}
+.guide h2,
+.guide h3,
+.guidePlace,
+.guide a,
+.packing b,
+.compare,
+.calc,
+.fees,
+.speak > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guide h2 {
+  font: 24px Pixel;
+}
+.guide .bar {
+  justify-content: space-between;
+  padding: 10px 20px;
+}
+.guideBody {
+  padding: 18px 22px 22px;
+}
+.guidePlace select {
+  flex: 1;
+  font-weight: 700;
+}
+.guidePlace a {
+  background: #193856;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 9px;
+  text-decoration: none;
+}
+.guide input,
+.guide select {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #bbcee2;
+  background: white;
+  color: #173856;
+  border-radius: 8px;
+  padding: 9px;
+  min-height: 43px;
+  font-size: 16px;
+}
+.guide label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #445f79;
+}
+.guide label > * {
+  margin-top: 4px;
+}
+.visit,
+.localNote {
+  margin: 9px 0;
+  color: #385470;
+}
+.localNote {
+  font-size: 13px;
+}
+.guideGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.guideGrid section {
+  min-width: 0;
+  padding: 20px;
+  border-radius: 17px;
+  background: white;
+  border: 1px solid #d0dfea;
+  box-shadow: 0 2px #dce7ef;
+  color: #4a6279;
+  font-size: 13px;
+}
+.guide h3 {
+  font-size: 19px;
+  color: #152f4c;
+  margin: 0 0 13px;
+}
+.guide h3 > svg,
+.packing svg {
+  color: #ca580e;
+}
+.guide h3 small,
+.speak select {
+  margin-left: auto;
+}
+.guide small {
+  font-size: 13px;
+}
+.guide h3 small {
+  color: #087658;
+}
+.current,
+.packing {
+  padding: 13px 16px;
+  border-radius: 12px;
+  color: #153857;
+}
+.current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #edf6ff;
+}
+.current strong {
+  font-size: 32px;
+  margin-right: 5px;
+}
+.current > svg {
+  width: 59px;
+  height: 59px;
+}
+.daysStrip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 12px 0;
+}
+.daysStrip button {
+  padding: 8px 0;
+  flex-direction: column;
+  font-size: 12px;
+  gap: 4px;
+  min-width: 0;
+}
+.daysStrip span {
+  font-size: 11px;
+}
+.guide button[aria-pressed="true"] {
+  background: #e7f4ff;
+  border-color: #3072bc;
+  color: #154e8e;
+  box-shadow: inset 0 0 0 1px #3072bc;
+}
+.packing {
+  background: #fff7e4;
+  line-height: 1.75;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.packing b {
+  color: #974407;
+}
+.guideGrid a {
+  display: inline;
+  color: #235e95;
+}
+.exchange h3 svg {
+  color: #bd386c;
+}
+.calc,
+.fees {
+  margin: 12px 0;
+  align-items: end;
+}
+.calc label,
+.fees label,
+.calc output {
+  flex: 1;
+  min-width: 0;
+}
+.calc output {
+  text-align: right;
+  background: #fff0f5;
+  border-radius: 8px;
+  color: #ac2057;
+  font-size: 17px;
+  font-weight: 800;
+  padding: 9px;
+  min-height: 43px;
+}
+.calc svg {
+  margin-bottom: 13px;
+}
+.compare {
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid #e5edf6;
+  font-size: 14px;
+}
+.compare b,
+.guide h4 {
+  color: #193456;
+}
+.guide h4 {
+  margin: 12px 0 6px;
+}
+.speak {
+  grid-column: 1/-1;
+}
+.speak select {
+  width: auto;
+}
+.speak > div {
+  flex-wrap: wrap;
+}
+.speak strong {
+  display: block;
+  color: #183758;
+  font-size: clamp(24px, 4vw, 37px);
+  padding: 17px 0 0;
+  word-break: normal;
+}
+.speak button {
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  .guideGrid {
+    grid-template-columns: 100%;
+  }
+  .guideBody {
+    padding: 12px;
+  }
+  .guideGrid section {
+    padding: 14px;
+  }
+  .guidePlace a {
+    padding: 10px;
+  }
+  .guide .bar {
+    padding: 7px 12px;
+  }
+  .guide h2 {
+    font-size: 21px;
+  }
+  .guideLinks {
+    gap: 5px;
+  }
+  .guideLinks .shelf {
+    font-size: 14px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .tour > .bar {
+    gap: 5px;
+  }
+  .tour > .bar h2 {
+    min-width: 0;
+  }
+  .daysStrip span {
+    font-size: 10px;
+  }
+  .guide .speak button {
+    padding: 7px;
+  }
+}
+@media (max-width: 365px) {
+  .guideLinks .lucide,
+  .tour > .bar .bookBtn svg {
+    display: none;
+  }
+  .guideBody {
+    padding: 7px;
+  }
+  .guideGrid section {
+    padding: 10px;
+  }
+  .guide h3 {
+    font-size: 16px;
+  }
+}
+.period {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.period button {
+  flex: 1;
+  padding: 4px;
+  min-height: 34px;
+  font-size: 13px;
 }
 /* Family celebration: animate the avatars, keeping the map anchor fixed. */
 .cheering .family svg {
@@ -1396,3 +1709,5 @@ article p {
     font-size: 14px;
   }
 }
+.intro .flight{display:none}.dest{font:16px Pixel;display:grid;justify-items:center;gap:7px;margin-bottom:11px}.dest>div,.dest span{display:flex;align-items:center;background:#fffdf2;border:2px solid #172843;border-radius:6px;box-shadow:0 3px #172843;padding-left:10px}.dest select{background:none;border:none;font:inherit;cursor:pointer;padding:8px 4px}.dest button{margin-left:8px;border:0;border-left:2px solid;border-radius:0 4px 4px 0;min-height:37px;padding:6px 10px;background:#ffce5b}.dest span{font:600 14px system-ui;background:#ffffffc9;padding:4px 12px;border:0;box-shadow:none}.dest a{color:#184466;text-decoration:none}.scene .intro{top:max(95px,14vh)}@media(max-width:640px){.scene .intro{top:max(110px,16vh)}.dest{font-size:15px}.scene .intro h1{max-width:95%}html[lang=en] nav button{font-size:14px;padding:6px}html[lang=en] .stats{font-size:14px}html[lang=en] .brand{font-size:22px}}
+@media(max-height:710px){.scene .intro h1{margin:12px 0}.scene .intro .start{margin-top:14px}.scene .intro{font-size:min(9vw,8vh)}}

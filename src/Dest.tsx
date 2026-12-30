@@ -1,0 +1,18 @@
+import {useState,useEffect} from 'react'
+import {Globe,MapPin} from 'lucide-react'
+import {sample,type Trip,type Stop} from './trip'
+import {sample as english} from './en/trip'
+export const en=localStorage.getItem('doran-language')!=='ko'
+document.documentElement.lang=en?'en':'ko'
+if(!en)document.title='도란도란 스토리';else document.title='DoranDoran Story | Family Travel Map'
+const pick=(a:string,b:string)=>en?b:a
+function place(ko:string,name:string,time:string,x:number,y:number,note:string,text:string,mode:Stop['mode']='도보'):Stop{return {name:pick(ko,name),pos:[x,y],time,note:pick(note,text),mode}}
+const osaka=en?english:sample
+const cities=[{name:pick('오사카','Osaka'),hello:'こんにちは',unit:'JPY',trip:osaka},{name:pick('마카오','Macao'),hello:'你好',unit:'MOP',trip:{...osaka,title:pick('마카오 가족여행','Macao Family Trip'),days:[[place('세나도 광장','Senado Square','10:00',22.1935,113.5397,'물결무늬 광장을 함께 걸어요.','Walk across the wave-patterned square.'),place('성 바울 성당 유적','Ruins of St. Paul’s','11:30',22.1975,113.5409,'계단에서 가족사진을 찍어요.','Take a family photo on the steps.'),place('몬테 요새','Mount Fortress','15:00',22.1966,113.5426,'언덕에서 시내를 바라봐요.','Look over the city from the hill.')],[place('타이파 빌리지','Taipa Village','10:30',22.1536,113.556,'골목을 걸으며 간식을 골라요.','Explore the lanes and pick a snack.','자동차'),place('코타이 스트립','Cotai Strip','17:30',22.147,113.562,'저녁 불빛을 따라 산책해요.','Stroll under the evening lights.')]]}},{name:pick('방콕','Bangkok'),hello:'สวัสดี',unit:'THB',trip:{...osaka,title:pick('방콕 가족여행','Bangkok Family Trip'),days:[[place('왕궁','Grand Palace','09:00',13.75,100.4913,'화려한 지붕 장식을 찾아봐요.','Look for ornate rooftops.'),place('왓 포','Wat Pho','11:00',13.7465,100.493,'사원 안을 천천히 걸어요.','Explore the temple grounds.')],[place('룸피니 공원','Lumphini Park','08:30',13.7306,100.5418,'나무 그늘에서 아침 산책을 해요.','Take a morning walk in the shade.','자동차'),place('시암 스퀘어','Siam Square','13:00',13.7446,100.533,'점심을 먹고 기념품을 골라요.','Have lunch and shop for souvenirs.','자동차')],[place('짜뚜짝 공원','Chatuchak Park','10:00',13.8065,100.554,'호수 주변에서 쉬어요.','Relax by the lake.','지하철'),place('방콕 예술문화센터','Bangkok Art and Culture Centre','15:00',13.7467,100.5301,'각자 좋아하는 작품을 골라요.','Choose a favorite artwork.','자동차')]]}}]
+function city(t:Trip){return t.sample?cities.find(c=>c.trip.days[0][0].pos.join()===t.days[0][0].pos.join()):undefined}
+export function localized(t:Trip):Trip{const c=city(t);if(!c)return t;return {...t,title:c.trip.title,days:t.days.map((day,i)=>day.map((s,j)=>{const p=c.trip.days[i]?.[j];return p?{...s,name:p.name,note:p.note}:s})),family:t.family.map((p,i)=>({...p,name:osaka.family[i]?.name||p.name}))}}
+export default function Dest({list,save}:{list:Trip[],save:(items:Trip[])=>void}){
+ const c=city(list[0]);const [rates,set]=useState<Record<string,number>>({})
+ useEffect(()=>{fetch('https://open.er-api.com/v6/latest/KRW').then(r=>r.json()).then(v=>set(v.rates||{})).catch(()=>{})},[])
+ return <div className="dest"><div><MapPin size={17}/><select aria-label={pick('여행지','Destination')} value={c?.unit||''} onChange={e=>{const next=cities.find(x=>x.unit===e.target.value);if(next){const old=list.find(t=>city(t)===next);save([old||next.trip,...list.filter(t=>t!==old)])}}}>{!c&&<option value="">{pick('내 여행','My trip')}</option>}{cities.map(x=><option key={x.unit} value={x.unit}>{x.name} · {pick('예시','Sample')}</option>)}</select><button onClick={()=>{localStorage.setItem('doran-language',en?'ko':'en');location.reload()}}><Globe size={16}/>{pick('English','한국어')}</button></div>{c&&<span>{c.hello}!　<a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">1 {c.unit} {rates[c.unit]?`≈ ₩${(1/rates[c.unit]).toFixed(2)}`:'→ KRW'}</a></span>}</div>
+}
