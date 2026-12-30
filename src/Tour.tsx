@@ -1,0 +1,336 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import L from "leaflet";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  Pause,
+  Play,
+  RotateCcw,
+  Route,
+  Stamp,
+  BookOpen,
+  X,
+} from "lucide-react";
+import { date, type Trip } from "./trip";
+import { useMap } from "./Map";
+import { Family, Plane } from "./Pixel";
+import Weather from "./Weather";
+
+export default function Tour({
+  t,
+  back,
+  update,
+  startBook,
+}: {
+  t: Trip;
+  back: () => void;
+  update: (trip: Trip) => void;
+  startBook: boolean;
+}) {
+  const book = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (startBook) book.current?.showModal();
+  }, [startBook]);
+  const { map, view } = useMap(),
+    [target] = useState(() => document.createElement("div"));
+  const [index, select] = useState(0),
+    [running, play] = useState(!startBook),
+    [ended, end] = useState(false),
+    [moving, move] = useState(false);
+  const elapsed = useRef(0),
+    singleStep = useRef(false),
+    origin = useRef(0),
+    progress = useRef<HTMLProgressElement>(null);
+  const all = t.days.flat(),
+    stop = all[index],
+    before = all[origin.current],
+    travelMode = moving && index < origin.current ? before.mode : stop.mode,
+    day = t.days.findIndex((d) => d.includes(stop)),
+    places = t.days[day],
+    i = places.indexOf(stop);
+  const jump = (next: number, animate = false) => {
+    singleStep.current = animate && (!running || singleStep.current);
+    origin.current = animate ? index : next;
+    elapsed.current = 0;
+    end(false);
+    select(next);
+    move(animate);
+    play(animate);
+  };
+  const overview = () =>
+    map?.fitBounds(L.latLngBounds(places.map((s) => s.pos)), {
+      padding: [45, 55],
+      maxZoom: 15,
+    });
+  useEffect(() => {
+    if (!map) return;
+    if (map.getZoom() !== undefined) map.stop();
+    const g = L.layerGroup().addTo(map);
+    L.polyline(
+      places.map((s) => s.pos),
+      { color: "#253554", weight: 4, dashArray: "6 9" },
+    ).addTo(g);
+    L.polyline(
+      places.slice(0, i + 1).map((s) => s.pos),
+      { color: "#ff5822", weight: 5 },
+    ).addTo(g);
+    places.forEach((p, j) =>
+      L.marker(p.pos, {
+        title: p.name,
+        alt: p.name,
+        zIndexOffset: j === i ? 500 : 0,
+        icon: L.divIcon({
+          className: "pin" + (j === i ? " current" : ""),
+          html: String(j + 1),
+          iconSize: [32, 32],
+        }),
+      })
+        .addTo(g)
+        .on("click", () => jump(all.indexOf(p))),
+    );
+    if (moving) {
+      map.fitBounds([before.pos, stop.pos], { padding: [62, 70], maxZoom: 15 });
+      L.polyline([before.pos, stop.pos], {
+        color: "#fa5823",
+        weight: 5,
+        dashArray: "8 8",
+      }).addTo(g);
+    } else if (
+      map.getZoom() &&
+      elapsed.current === 0 &&
+      !matchMedia("(prefers-reduced-motion:reduce)").matches
+    ) {
+      map.flyTo(stop.pos, 14, { duration: 0.85 });
+    } else map.setView(stop.pos, 14);
+    const marker = L.marker(stop.pos, {
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 2000,
+      icon: L.divIcon({ html: target, className: "sprite", iconSize: [0, 0] }),
+    }).addTo(g);
+    const from = map.project(before.pos, 18),
+      to = map.project(stop.pos, 18);
+    const duration = moving
+      ? matchMedia("(prefers-reduced-motion:reduce)").matches
+        ? 1
+        : 2600
+      : Math.max(5200, stop.note.length * 135);
+    let last = performance.now(),
+      frame = 0;
+    function tick(now: number) {
+      if (running) elapsed.current += Math.min(now - last, 120);
+      last = now;
+      const pct = Math.min(elapsed.current / duration, 1);
+      if (progress.current) progress.current.value = pct;
+      if (moving)
+        marker.setLatLng(
+          map!.unproject(from.add(to.subtract(from).multiplyBy(pct)), 18),
+        );
+      if (!running) return;
+      if (pct < 1) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      elapsed.current = 0;
+      if (moving) {
+        move(false);
+        if (singleStep.current) play(false);
+        singleStep.current = false;
+      } else if (index === all.length - 1) {
+        play(false);
+        end(true);
+      } else jump(index + 1, true);
+    }
+    tick(last);
+    return () => {
+      cancelAnimationFrame(frame);
+      g.remove();
+    };
+  }, [map, index, running, moving]);
+  useEffect(() => {
+    document
+      .querySelector(".days [aria-pressed=true]")
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [day]);
+  return (
+    <main className="tour">
+      <div className="bar">
+        <button onClick={back} aria-label="홈으로">
+          <Home />
+        </button>
+        <h2>{t.title}</h2>
+        <button
+          className="bookBtn"
+          onClick={() => {
+            play(false);
+            book.current?.showModal();
+          }}
+        >
+          <BookOpen />
+          여행 수첩
+        </button>
+      </div>
+      <dialog ref={book} aria-label="여행 수첩">
+        <div className="bar">
+          <h2>여행 수첩</h2>
+          <button aria-label="수첩 닫기" onClick={() => book.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <div className="body">
+          <b>
+            {all.filter((s) => s.stamp).length} / {all.length}곳 방문
+          </b>
+          <p>
+            {all.every((s) => s.stamp)
+              ? "모든 장소에 도장을 찍었어요!"
+              : "다녀온 장소에서 도장을 찍어 보세요. 도장을 누르면 그 장소로 돌아가요."}
+          </p>
+          {t.days.map((d, k) => (
+            <div key={k}>
+              <b>
+                {k + 1}일차 · {date(t, k)}
+              </b>
+              <div className="stamps">
+                {d.map((s, j) => (
+                  <button
+                    key={j}
+                    className={s.stamp ? "visited" : ""}
+                    onClick={() => {
+                      jump(all.indexOf(s));
+                      book.current?.close();
+                    }}
+                  >
+                    <span>{s.stamp ? "방문 완료" : j + 1}</span>
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </dialog>
+      <div className="days">
+        {t.days.map((d, k) => (
+          <button
+            key={k}
+            aria-pressed={day === k}
+            onClick={() => jump(all.indexOf(d[0]))}
+          >
+            {k + 1}일차<small>{date(t, k)}</small>
+          </button>
+        ))}
+      </div>
+      <section>
+        {view}
+        <button
+          className="overview"
+          onClick={() => {
+            play(false);
+            requestAnimationFrame(overview);
+          }}
+        >
+          <Route />
+          하루 경로
+        </button>
+        {createPortal(
+          <div className={"traveler" + (moving ? " walking" : "")}>
+            {!moving || travelMode === "도보" ? (
+              <Family people={t.family} />
+            ) : travelMode === "비행기" ? (
+              <Plane />
+            ) : (
+              <svg viewBox="0 0 24 14" shapeRendering="crispEdges">
+                <path
+                  fill="#182541"
+                  d="M1 4h2V1h14v2h2v3h3v2h2v4H0V6h1zM3 11h5v3H3zm13 0h5v3h-5z"
+                />
+                <path
+                  fill={travelMode === "기차" ? "#fff" : "#ff622a"}
+                  d="M2 5h2V2h12v2h2v3h3v2h2v2H1V7h1z"
+                />
+                <path fill="#2b5170" d="M4 3h5v4H4zm7 0h4v2h2v2h-6z" />
+                <path fill="#f9c032" d="M1 9h21v1H1z" />
+              </svg>
+            )}
+          </div>,
+          target,
+        )}
+      </section>
+      <aside>
+        <div className="player">
+          <button
+            disabled={!index}
+            aria-label="이전 장소"
+            onClick={() => jump(index - 1, true)}
+          >
+            <ChevronLeft />
+          </button>
+          <button
+            className="primary grow"
+            onClick={() => {
+              if (ended) jump(0);
+              play(!running);
+            }}
+          >
+            {ended ? <RotateCcw /> : running ? <Pause /> : <Play />}
+            {ended ? "처음부터" : running ? "일시정지" : "재생"}
+          </button>
+          <button
+            disabled={index === all.length - 1}
+            aria-label="다음 장소"
+            onClick={() => jump(index + 1, true)}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+        <progress ref={progress} max="1" aria-label="재생 진행률" />
+        <article key={index}>
+          <b>
+            {t.sample ? "예시 · " : ""}
+            {stop.time} · {travelMode}
+            {moving ? " 이동 중" : ended ? " · 여행 끝" : ""}
+          </b>
+          <h2>{stop.name}</h2>
+          <Weather
+            pos={stop.pos}
+            day={new Date(Date.parse(t.start) + day * 86_400_000)
+              .toISOString()
+              .slice(0, 10)}
+            pause={() => play(false)}
+          />
+          <p>{stop.note}</p>
+          <button
+            className="stampBtn"
+            aria-pressed={!!stop.stamp}
+            disabled={moving}
+            onClick={() => {
+              play(false);
+              const next = structuredClone(t);
+              next.days[day][i].stamp = !stop.stamp;
+              update(next);
+            }}
+          >
+            <Stamp />
+            {stop.stamp ? "방문 완료 · 도장 취소" : "방문 도장 찍기"}
+          </button>
+        </article>
+        <div className="stops">
+          {places.map((s, j) => (
+            <button
+              key={j}
+              onClick={() => jump(all.indexOf(s))}
+              aria-pressed={j === i}
+            >
+              <strong>{j + 1}</strong>
+              {s.stamp && <Stamp aria-label="방문 완료" />}
+              {s.time}　{s.name}
+            </button>
+          ))}
+        </div>
+      </aside>
+    </main>
+  );
+}
