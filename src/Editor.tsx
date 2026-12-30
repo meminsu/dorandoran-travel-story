@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowUp, ArrowDown, Trash2, Plus, Check } from "lucide-react";
 import {
-  label, date,
+  date,
   hair,
   wear,
   modes,
@@ -25,7 +25,7 @@ function Coord({
   return (
     <div className="line">
       <label className="grow">
-        Latitude, longitude
+        위도, 경도
         <input
           autoComplete="off"
           name="coordinates"
@@ -40,7 +40,7 @@ function Coord({
         }
         onClick={() => update([numbers[0], numbers[1]])}
       >
-        Apply
+        좌표 적용
       </button>
     </div>
   );
@@ -86,12 +86,12 @@ export default function Editor({
       D(Number(path[1]));
       I(Number(path[2]));
       alert(
-        `Check the name and time for stop ${Number(path[2]) + 1} on day ${Number(path[1]) + 1}.`,
+        `${Number(path[1]) + 1}일차 ${Number(path[2]) + 1}번째 장소 이름과 시각을 확인해 주세요.`,
       );
     } else if (family) {
       M(Number(path[1]));
-      alert("Enter a traveler name.");
-    } else alert("Check the trip title and departure date.");
+      alert("가족 이름을 입력해 주세요.");
+    } else alert("여행 제목과 출발일을 확인해 주세요.");
   }
   return (
     <>
@@ -106,7 +106,7 @@ export default function Editor({
                   onClick={() => M(j)}
                 >
                   <Avatar p={v} />
-                  {v.name || "Traveler"}
+                  {v.name || "새 가족"}
                 </button>
               ))}
               <button
@@ -115,20 +115,20 @@ export default function Editor({
                   M(t.family.length);
                   t.family.push({
                     ...p,
-                    name: "Traveler " + (t.family.length + 1),
+                    name: "가족 " + (t.family.length + 1),
                   });
                   refresh();
                 }}
               >
                 <Plus />
-                Add
+                추가
               </button>
             </div>
             <div className="portrait">
               <Avatar p={p} />
             </div>
             <label>
-              Name
+              이름
               <input
                 autoComplete="off"
                 name="person"
@@ -139,7 +139,7 @@ export default function Editor({
             </label>
             <div className="split">
               <label>
-                Gender
+                성별
                 <select
                   autoComplete="off"
                   name="gender"
@@ -148,20 +148,20 @@ export default function Editor({
                     person({ sex: e.target.value as Person["sex"] })
                   }
                 >
-                  <option value="남성">Male</option>
-                  <option value="여성">Female</option>
+                  <option>남성</option>
+                  <option>여성</option>
                 </select>
               </label>
               <label>
-                Size
+                크기
                 <select
                   autoComplete="off"
                   name="size"
-                  value={p.kid ? "Child" : "Adult"}
-                  onChange={(e) => person({ kid: e.target.value === "Child" })}
+                  value={p.kid ? "어린이" : "어른"}
+                  onChange={(e) => person({ kid: e.target.value === "어린이" })}
                 >
-                  <option>Adult</option>
-                  <option>Child</option>
+                  <option>어른</option>
+                  <option>어린이</option>
                 </select>
               </label>
             </div>
@@ -170,13 +170,13 @@ export default function Editor({
                 aria-pressed={closet === "hair"}
                 onClick={() => choose("hair")}
               >
-                Hair
+                머리 모양
               </button>
               <button
                 aria-pressed={closet === "wear"}
                 onClick={() => choose("wear")}
               >
-                Outfits
+                복장
               </button>
             </div>
             <div className="looks">
@@ -185,25 +185,25 @@ export default function Editor({
                 return (
                   <button
                     key={value}
-                    aria-label={label[value]}
+                    aria-label={value}
                     aria-pressed={p[closet] === value}
                     onClick={() => person(look)}
                   >
                     <Avatar p={look} />
-                    {label[value]}
+                    {value}
                   </button>
                 );
               })}
             </div>
             <label className="tint">
-              Hair color
+              머리 색상
               <input
                 type="color"
                 value={p.tint || (p.sex === "여성" ? "#79412e" : "#473135")}
                 onChange={(e) => person({ tint: e.target.value })}
               />
             </label>
-            <b>Outfit color</b>
+            <b>옷 색상</b>
             <div className="colors">
               {[
                 "#ff6265",
@@ -221,15 +221,15 @@ export default function Editor({
                   aria-pressed={c === p.color}
                   aria-label={
                     [
-                      "Red",
-                      "Orange",
-                      "Yellow",
-                      "Green",
-                      "Blue",
-                      "Purple",
-                      "Pink",
-                      "White",
-                      "Navy",
+                      "빨강",
+                      "주황",
+                      "노랑",
+                      "초록",
+                      "파랑",
+                      "보라",
+                      "분홍",
+                      "흰색",
+                      "남색",
                     ][j]
                   }
                   style={{ background: c }}
@@ -242,7 +242,7 @@ export default function Editor({
                 autoComplete="off"
                 name="color"
                 type="color"
-                aria-label="Custom color"
+                aria-label="직접 색상 선택"
                 value={p.color}
                 onChange={(e) => person({ color: e.target.value })}
               />
@@ -256,13 +256,13 @@ export default function Editor({
               }}
             >
               <Trash2 />
-              Remove selected traveler
+              선택한 가족 삭제
             </button>
           </>
         ) : (
           <>
             <label>
-              Trip title
+              여행 제목
               <input
                 autoComplete="off"
                 name="title"
@@ -272,7 +272,7 @@ export default function Editor({
               />
             </label>
             <label>
-              Departure date
+              출발일
               <input
                 autoComplete="off"
                 name="start"
@@ -283,7 +283,7 @@ export default function Editor({
             </label>
             <div className="line">
               <label className="grow">
-                Day
+                날짜
                 <select
                   autoComplete="off"
                   name="day"
@@ -295,7 +295,7 @@ export default function Editor({
                 >
                   {t.days.map((_, j) => (
                     <option key={j} value={j}>
-                      Day {j + 1} {t.start && date(t, j)}
+                      {j + 1}일차 {t.start && date(t, j)}
                     </option>
                   ))}
                 </select>
@@ -309,7 +309,7 @@ export default function Editor({
                     {
                       ...s,
                       stamp: false,
-                      name: "New stop",
+                      name: "새 장소",
                       time: "09:00",
                       note: "",
                     },
@@ -318,13 +318,13 @@ export default function Editor({
                 }}
               >
                 <Plus />
-                Day
+                하루
               </button>
               <button
-                aria-label="Delete day"
+                aria-label="날짜 삭제"
                 disabled={t.days.length === 1}
                 onClick={() => {
-                  if (confirm(`Delete all stops on day ${day + 1}?`)) {
+                  if (confirm(`${day + 1}일차 일정을 모두 삭제할까요?`)) {
                     t.days.splice(day, 1);
                     D(Math.max(day - 1, 0));
                     I(0);
@@ -339,7 +339,7 @@ export default function Editor({
               {d.map((v, j) => (
                 <button key={j} onClick={() => I(j)} aria-pressed={j === i}>
                   <strong>{j + 1}</strong>
-                  {v.time}　{v.name || "Enter a name"}
+                  {v.time}　{v.name || "이름을 입력해 주세요"}
                 </button>
               ))}
             </div>
@@ -349,22 +349,22 @@ export default function Editor({
                 disabled={d.length >= 50}
                 onClick={() => {
                   I(d.length);
-                  d.push({ ...s, stamp: false, name: "New stop", note: "" });
+                  d.push({ ...s, stamp: false, name: "새 장소", note: "" });
                   refresh();
                 }}
               >
                 <Plus />
-                Add stop
+                장소 추가
               </button>
               <button
-                aria-label="Move up"
+                aria-label="위로 이동"
                 disabled={!i}
                 onClick={() => swap(i - 1)}
               >
                 <ArrowUp />
               </button>
               <button
-                aria-label="Move down"
+                aria-label="아래로 이동"
                 disabled={i === d.length - 1}
                 onClick={() => swap(i + 1)}
               >
@@ -372,7 +372,7 @@ export default function Editor({
               </button>
               <button
                 disabled={d.length === 1}
-                aria-label="Delete stop"
+                aria-label="장소 삭제"
                 onClick={() => {
                   d.splice(i, 1);
                   I(Math.max(0, i - 1));
@@ -383,7 +383,7 @@ export default function Editor({
               </button>
             </div>
             <label>
-              Name of stop {i + 1}
+              {i + 1}번째 장소 이름
               <input
                 autoComplete="off"
                 name="place"
@@ -394,7 +394,7 @@ export default function Editor({
             </label>
             <div className="split">
               <label>
-                Arrival time
+                도착 시각
                 <input
                   autoComplete="off"
                   name="time"
@@ -404,7 +404,7 @@ export default function Editor({
                 />
               </label>
               <label>
-                Travel mode
+                이동수단
                 <select
                   autoComplete="off"
                   name="transport"
@@ -414,13 +414,25 @@ export default function Editor({
                   }
                 >
                   {modes.map((m) => (
-                    <option key={m} value={m}>{label[m]}</option>
+                    <option key={m}>{m}</option>
                   ))}
                 </select>
               </label>
             </div>
+            {s.mode === "자동차" && (
+              <p>
+                이전 장소에서 이곳까지의 도로를 찾기 위해 두 위치를 OSRM에
+                보내요.
+              </p>
+            )}
+            {(s.mode === "기차" || s.mode === "지하철") && (
+              <p>
+                가까운 역과 선로를 이어 예상 경로를 표시해요. 실제 운행 시간이나
+                환승 안내와는 다를 수 있어요.
+              </p>
+            )}
             <label>
-              Stop notes
+              장소 설명
               <textarea
                 autoComplete="off"
                 name="description"
@@ -431,8 +443,8 @@ export default function Editor({
               />
             </label>
             <p>
-              Tap the map or paste coordinates and select Apply.
-              Changing the name does not move the pin.
+              지도를 눌러 위치를 지정하거나 좌표를 붙여 넣어 적용해 주세요.
+              이름만 바꾸면 위치는 그대로예요.
             </p>
             <Picker pos={s.pos} onChange={(pos) => stop({ pos })} />
             <Coord
@@ -446,7 +458,7 @@ export default function Editor({
       <footer>
         <button className="primary" onClick={commit}>
           <Check />
-          Save
+          저장
         </button>
       </footer>
     </>

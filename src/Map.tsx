@@ -2,7 +2,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Stop } from "./trip";
-import { paintMap } from "./TravelMap";
+import { paintMap } from "./KoreanMap";
 
 // Check HTTP status before decoding: an error response can itself be a valid image.
 class TravelTiles extends L.GridLayer {
@@ -71,7 +71,7 @@ class TravelTiles extends L.GridLayer {
         if (!controller.signal.aborted) done(undefined, tile);
         return;
       }
-      if (!controller.signal.aborted) done(new Error("Map unavailable"), tile);
+      if (!controller.signal.aborted) done(new Error("지도 로드 실패"), tile);
     };
     void draw();
     return tile;
@@ -81,7 +81,7 @@ class TravelTiles extends L.GridLayer {
 export function useMap() {
   const node = useRef<HTMLDivElement>(null),
     [map, setMap] = useState<L.Map>(),
-    [status, msg] = useState("Loading map…");
+    [status, msg] = useState("지도를 불러오고 있어요…");
   useEffect(() => {
     const el = node.current!,
       m = L.map(el, {
@@ -90,7 +90,7 @@ export function useMap() {
         attributionControl: false,
       });
     L.control
-      .zoom({ position: "topright", zoomInTitle: "Zoom in", zoomOutTitle: "Zoom out" })
+      .zoom({ position: "topright", zoomInTitle: "확대", zoomOutTitle: "축소" })
       .addTo(m);
     const credits = L.control.attribution({ prefix: false }).addTo(m);
     let live = true;
@@ -100,14 +100,14 @@ export function useMap() {
       minZoom: 1,
       updateWhenIdle: true,
       attribution:
-        '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>',
+        '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap 기여자</a> · <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html" target="_blank" rel="noopener">일본 국토교통성 철도 자료 가공</a> · <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a>',
     });
     const failed = new Set<HTMLElement>();
     const update = () => {
       if (live)
         msg(
           failed.size
-            ? "Some map tiles are unavailable. Check your connection and try again."
+            ? "일부 지도를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요."
             : "",
         );
     };
@@ -119,7 +119,7 @@ export function useMap() {
       .on("tileload", (e) => {
         if (e.tile.dataset.provider !== "openfreemap" && !el.dataset.fallback) {
           el.dataset.fallback = "true";
-          credits.addAttribution("Fallback: GSI Japan · Esri, HERE, Garmin");
+          credits.addAttribution("대체: 일본 국토지리원 · Esri, HERE, Garmin");
         }
         update();
       })
@@ -145,7 +145,7 @@ export function useMap() {
         {status && (
           <small className="message" role="status">
             {status}
-            {status.startsWith("Some") && (
+            {status.startsWith("일부") && (
               <button
                 onClick={() =>
                   map?.eachLayer((layer) => {
@@ -153,7 +153,7 @@ export function useMap() {
                   })
                 }
               >
-                Retry
+                다시 시도
               </button>
             )}
           </small>
